@@ -1,4 +1,4 @@
-const CACHE='daily10-v16-voice-default';
+const CACHE='daily10-v17-guided-start';
 const FILES=[
   "./index.html",
   "./app.js",

@@ -86,23 +86,66 @@ function evaluate(key,lm,world,w,h){
  default:return unknown('No form rules for this movement.');
  }
 }
+// Approximate starting-position checks only; not a safety assessment.
+function startingPose(key,lm,world,w,h){
+ const result=evaluate(key,lm,world,w,h);
+ const no=msg=>({ready:false,msg});
+ if(!result.valid||result.warning)return no(result.msg);
+ const has=(...ids)=>ids.every(i=>visible(lm[i]));
+ const p=i=>({x:lm[i].x*w,y:lm[i].y*h});
+ const d=(a,b)=>Math.hypot(p(a).x-p(b).x,p(a).y-p(b).y);
+ const angle=(a,b,c)=>{let A=p(a),B=p(b),C=p(c),u=[A.x-B.x,A.y-B.y],v=[C.x-B.x,C.y-B.y],n=Math.hypot(...u)*Math.hypot(...v);return n>1?Math.acos(clamp((u[0]*v[0]+u[1]*v[1])/n,-1,1))*180/Math.PI:NaN};
+ const tilt=(a,b)=>Math.atan2(Math.abs(p(a).x-p(b).x),Math.abs(p(a).y-p(b).y))*180/Math.PI;
+ const choose=ids=>SIDES.filter(s=>has(...ids.map(i=>s[i]))).sort((a,b)=>ids.reduce((sum,i)=>sum+lm[b[i]].visibility-lm[a[i]].visibility,0))[0];
+ const upright=s=>tilt(s[0],s[3])<25&&p(s[0]).y<p(s[3]).y&&p(s[3]).y<p(s[4]).y&&angle(s[3],s[4],s[5])>145;
+ const horizontal=s=>tilt(s[0],s[3])>60;
+ const below=(a,b)=>p(a).y>p(b).y;
+ const s=choose([0,3,4,5]);let ok=false,msg='Match the starting position in the demonstration.';
+ switch(key){
+ case 'jumping-jacks': ok=!!s&&upright(s)&&result.phase==='low';msg='Stand tall, feet together and arms down.';break;
+ case 'goblet-squats': case 'romanian-deadlifts': case 'reverse-lunges': case 'weighted-calf-raises':
+  ok=!!s&&upright(s);msg='Stand upright with your feet planted and knees comfortably straight.';
+  if(key==='goblet-squats'){let a=choose([0,1,2,3,4,5]);ok=ok&&!!a&&Math.abs(p(a[2]).y-p(a[0]).y)<d(a[0],a[3])*.65;msg='Stand tall with the weight held near your chest.';}break;
+ case 'bicep-curls': case 'hammer-curls':
+  ok=!!s&&upright(s)&&has(11,12,13,14,15,16)&&angle(11,13,15)>145&&angle(12,14,16)>145&&below(15,13)&&below(16,14);msg='Stand tall with arms down and elbows near your sides.';break;
+ case 'dumbbell-overhead-press': case 'squat-to-press':
+  ok=!!s&&upright(s)&&has(11,12,13,14,15,16)&&Math.abs(p(15).y-p(11).y)<d(11,23)*.55&&Math.abs(p(16).y-p(12).y)<d(12,24)*.55;msg='Stand tall with hands near shoulder height.';break;
+ case 'overhead-triceps-extensions':
+  ok=!!s&&upright(s)&&has(11,12,13,14,15,16)&&!below(15,11)&&!below(16,12)&&!below(13,11)&&!below(14,12);msg='Stand tall with both upper arms raised and hands overhead.';break;
+ case 'bent-over-rows': case 'reverse-flyes':{
+  let a=choose([0,1,2,3,4,5]);ok=!!a&&tilt(a[0],a[3])>25&&tilt(a[0],a[3])<85&&p(a[0]).y<p(a[3]).y&&below(a[2],a[0]);msg='Hinge forward at the hips, with arms hanging and knees soft.';break;}
+ case 'push-ups':{
+  let a=choose([0,1,2,3,4,5]);ok=!!a&&horizontal(a)&&below(a[2],a[0])&&angle(a[0],a[1],a[2])>145&&(angle(a[0],a[3],a[5])>150||angle(a[0],a[3],a[4])>150);msg='Set up in a high plank, or a supported knee plank, with arms extended.';break;}
+ case 'side-planks':{
+  let a=choose([0,1,3,4,5]);ok=!!a&&horizontal(a)&&below(a[1],a[0])&&angle(a[0],a[3],a[5])>150;msg='Set up on your side with your elbow under your shoulder and hips lifted comfortably.';break;}
+ case 'dumbbell-floor-press': case 'weighted-crunches': case 'weighted-glute-bridges': case 'dead-bugs':{
+  let a=choose([0,3,4,5]);ok=!!a&&horizontal(a)&&angle(a[3],a[4],a[5])<145&&p(a[4]).y<p(a[3]).y;msg='Lie back with your knees bent and the required joints in view.';
+  if(key==='dead-bugs'){let b=choose([0,2,3,4,5]);ok=ok&&!!b&&!below(b[2],b[0])&&tilt(b[3],b[4])<45;msg='Lie on your back, arms up, knees above hips.';}
+  if(key==='dumbbell-floor-press'){let b=choose([0,1,2,3,4,5]);ok=ok&&!!b&&!below(b[2],b[0]);msg='Lie on your back, knees bent and weights positioned above your chest.';}break;}
+ case 'suitcase-march':ok=!!s&&upright(s);msg='Stand tall without leaning, with feet planted.';break;
+ case 'gentle-stretching':return {ready:true,msg:'Torso visible. Stretch only within a comfortable range; no specific starting pose is required.'};
+ default:return no('No starting-position rule available. Use manual start if ready.');
+ }
+ return ok?{ready:true,msg:'Visible starting-position checks passed. Hold comfortably.'}:no(msg);
+}
 function createCounter(){let prev=null,candidate=null,n=0,last=-Infinity,count=0;return {reset(){prev=candidate=null;n=count=0;last=-Infinity},gap(){prev=candidate=null;n=0},step(phase,t){if(!phase){candidate=null;n=0;return count}if(phase!==candidate){candidate=phase;n=1;return count}if(++n<2||candidate===prev)return count;if(prev&&prev!==candidate&&t-last>=350){if(candidate==='high'){count++;last=t}}prev=candidate;return count},get count(){return count}}}
 function create(options){
  const $=id=>document.getElementById(id), video=$('ai-video'),canvas=$('ai-overlay'),wrap=$('ai-camera'),button=$('ai-toggle'), status=$('ai-status'),feedback=$('ai-feedback'),position=$('ai-position'),rep=$('ai-reps'),summary=$('ai-summary'),select=$('ai-facing'),voice=$('ai-speak');
- let stream=null,model=null,loading=false,generation=0,raf=0,lastFrame=-1,lastTime=0,lastObserved=0,active=false,current=null,started=0,issue='',issueSince=0,lastSpoken=-Infinity,stats={},counter=createCounter(),segmentCount=0,stable=false;
+ let stream=null,model=null,loading=false,generation=0,raf=0,lastFrame=-1,lastTime=0,lastObserved=0,active=false,current=null,started=0,issue='',issueSince=0,lastSpoken=-Infinity,stats={},counter=createCounter(),segmentCount=0,stable=false,readySince=null,readyAt=-Infinity;
  const stopTracks=s=>s?.getTracks().forEach(t=>t.stop());
+ function clearReady(){readySince=null;readyAt=-Infinity;}
  function sayStatus(s){status.textContent=s}
  function flush(){if(current&&stats[current.key]){stats[current.key].reps+=segmentCount;segmentCount=0}}
- function stop(message='Camera off. Regular workout mode is available.'){generation++;loading=false;active=false;cancelAnimationFrame(raf);raf=0;stopTracks(stream);stream=null;video.srcObject=null;wrap.hidden=true;button.textContent='Enable AI camera';select.disabled=false;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);counter.gap();stable=false;lastObserved=0;issue='';sayStatus(message);feedback.textContent='';}
+ function stop(message='Camera off. Regular workout mode is available.'){clearReady();generation++;loading=false;active=false;cancelAnimationFrame(raf);raf=0;stopTracks(stream);stream=null;video.srcObject=null;wrap.hidden=true;button.textContent='Enable AI camera';select.disabled=false;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);counter.gap();stable=false;lastObserved=0;issue='';sayStatus(message);feedback.textContent='';}
  function reset(){stop();stats={};current=null;counter.reset();segmentCount=0;summary.hidden=true;summary.replaceChildren();rep.textContent='';}
  function finish(){flush();stop('Workout finished. Camera off.');const entries=Object.entries(stats).filter(([,v])=>v.frames>0);if(!entries.length)return;summary.hidden=false;summary.replaceChildren();let h=document.createElement('h4');h.textContent='AI session summary (estimates)';summary.append(h);let list=document.createElement('ul');for(let [key,v] of entries){let li=document.createElement('li');li.textContent=key.replaceAll('-',' ')+': '+Math.round(v.ms/1000)+'s observed'+(REP_KEYS.has(key)?', '+v.reps+' estimated reps':'')+', '+v.cues+' spoken reminders';list.append(li)}summary.append(list);let note=document.createElement('small');note.textContent='Only confidently tracked frames are included. Not a safety or form score.';summary.append(note)}
  function update(s){
   const key=s?.name?options.key(s.name):'';
   const id=s?String(s.index)+':'+key:'';
-  if(current?.id!==id){flush();current=s?{...s,key,id}:null;counter.reset();segmentCount=0;issue='';stable=false;lastObserved=0;started=performance.now();rep.textContent='';feedback.textContent='';}
-  else if(current)current={...current,...s};
+  if(current?.id!==id){clearReady();flush();current=s?{...s,key,id}:null;counter.reset();segmentCount=0;issue='';stable=false;lastObserved=0;started=performance.now();rep.textContent='';feedback.textContent='';}
+  else if(current){if(current.stage!==s.stage&&!(['position','countdown'].includes(current.stage)&&['position','countdown'].includes(s.stage))){clearReady();issue='';started=performance.now();lastObserved=0;}current={...current,...s};}
   const cameraHint=k=>k==='gentle-stretching'?'Keep your torso in view.':k==='side-planks'?'Camera angle: full-body view at floor height. Face your chest toward the camera.':SIDE_KEYS.has(k)?'Camera angle: side view. Place the camera securely so the required joints stay in frame.':'Camera angle: front view. Keep your body and relevant limbs in frame.';position.textContent=!s?'':s.type==='Rest'?'Rest interval: no form checks. '+(s.nextName?'Next: '+cameraHint(options.key(s.nextName)):''):cameraHint(key);
-  if(!s||!s.running||s.type==='Rest'){if(active)feedback.textContent=s?.type==='Rest'?'Resting. Form checks paused.':'Start or resume the workout for form checks.';lastObserved=0;counter.gap();stable=false;issue='';}
+  if(!s||!s.running||s.type==='Rest'){clearReady();if(active)feedback.textContent=s?.type==='Rest'?'Resting. Form checks paused.':'Start or resume the workout for form checks.';lastObserved=0;counter.gap();stable=false;issue='';}
  }
  async function start(){if(active||loading){stop();return}if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){sayStatus('Camera requires HTTPS or localhost and a supported browser.');return}const token=++generation;loading=true;button.textContent='Cancel / turn camera off';select.disabled=true;sayStatus('Requesting camera permission...');try{
   const acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:select.value},width:{ideal:640},height:{ideal:480}}});if(token!==generation){stopTracks(acquired);return}stream=acquired;for(const t of stream.getVideoTracks())t.addEventListener('ended',()=>{if(token===generation)stop('Camera disconnected. You can continue without AI.')});video.srcObject=stream;wrap.hidden=false;wrap.classList.toggle('mirrored',select.value==='user');await video.play();if(token!==generation)return;
@@ -112,13 +155,21 @@ function create(options){
  function draw(lm){if(!video.videoWidth||!video.videoHeight)return;if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);if(!lm)return;ctx.strokeStyle='#86e3b6';ctx.fillStyle='#86e3b6';ctx.lineWidth=3;for(let [a,b] of connections){if(!visible(lm[a])||!visible(lm[b]))continue;ctx.beginPath();ctx.moveTo(lm[a].x*canvas.width,lm[a].y*canvas.height);ctx.lineTo(lm[b].x*canvas.width,lm[b].y*canvas.height);ctx.stroke()}for(let i=11;i<33;i++){if(!visible(lm[i]))continue;ctx.beginPath();ctx.arc(lm[i].x*canvas.width,lm[i].y*canvas.height,3,0,2*Math.PI);ctx.fill()}}
  function loop(t){if(!active)return;raf=requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===lastFrame||t-lastTime<125)return;lastFrame=video.currentTime;lastTime=t;try{
   let result=model.detectForVideo(video,performance.now());let lm=result.landmarks?.[0];draw(lm);if(!current?.running||current.type==='Rest')return;
+  if(['instructions','speech-error'].includes(current.stage)){clearReady();feedback.textContent='Listen to the instructions first.';return;}
+  if(['position','countdown'].includes(current.stage)){
+   let r=startingPose(current.key,lm,result.worldLandmarks?.[0],video.videoWidth,video.videoHeight);
+   if(r.ready){if(readySince===null||t-readyAt>500)readySince=t;readyAt=t;issue='';feedback.textContent=t-readySince>=850?r.msg:'Hold your starting position briefly...';feedback.dataset.kind='neutral';}
+   else{clearReady();feedback.textContent=r.msg;feedback.dataset.kind='warning';if(issue!==r.msg){issue=r.msg;issueSince=t;}if(current.stage==='position'&&voice.checked&&t-issueSince>=1500&&t-lastSpoken>12000&&options.speak(r.msg))lastSpoken=t;}
+   return;
+  }
+  if(current.stage!=='timed')return;
   let r=evaluate(current.key,lm,result.worldLandmarks?.[0],video.videoWidth,video.videoHeight);if(!r.valid){feedback.textContent=r.msg;feedback.dataset.kind='neutral';issue='';stable=false;lastObserved=0;counter.gap();return;}
   const st=stats[current.key]??(stats[current.key]={frames:0,ms:0,reps:0,cues:0});st.frames++;if(lastObserved)st.ms+=Math.min(t-lastObserved,350);lastObserved=t;
   if(REP_KEYS.has(current.key)){segmentCount=counter.step(r.phase,t);rep.textContent='Estimated reps this interval: '+segmentCount;}
   if(r.warning){if(issue!==r.msg){issue=r.msg;issueSince=t;stable=false}if(t-issueSince>=1500){stable=true;feedback.textContent=r.msg;feedback.dataset.kind='warning';if(voice.checked&&t-started>12000&&t-lastSpoken>12000&&options.speak(r.msg)){lastSpoken=t;st.cues++}}else{feedback.textContent='Tracking movement...';feedback.dataset.kind='neutral'}}else{issue='';stable=false;feedback.textContent=r.msg;feedback.dataset.kind='neutral'}
  }catch(err){console.warn('AI tracking:',err);model?.close();model=null;stop('AI tracking stopped due to a browser or model error. Your workout can continue.')}}
  button.addEventListener('click',start);document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||loading))stop('Camera turned off when the app was hidden. Enable again to continue.')});window.addEventListener('pagehide',()=>stop());
- return {update,reset,finish,stop};
+ return {update,reset,finish,stop,cameraRequested:()=>active||loading,ready:()=>active&&readySince!==null&&readyAt-readySince>=850&&performance.now()-readyAt<=500};
 }
-const api={evaluate,createCounter,create,REP_KEYS};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Daily10FormCoach=api;
+const api={evaluate,startingPose,createCounter,create,REP_KEYS};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Daily10FormCoach=api;
 })(typeof window!=='undefined'?window:globalThis);

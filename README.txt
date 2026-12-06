@@ -33,3 +33,7 @@ Version 14: AI Form Coach (Beta)
 Version 15: Regular voice coaching and AI spoken posture reminders are independent, always-selectable preferences. Both use the selected voice and speed. Preview is available outside workouts and reports speech errors. A browser without speech synthesis cannot produce audio; written instructions and visual AI feedback remain available. Try the published HTTPS site in a supported browser if audio is unavailable. The camera, workout intervals, and GIFs are unchanged.
 
 Version 16: regular voice coaching is checked by default on page load. Users may still turn it off. AI spoken reminders remain checked by default; camera activation is still opt-in.
+
+
+V17 GUIDED START
+Each non-rest interval waits for speech completion, then (if AI camera requested) approximate starting-position checks for 850 ms, then a 3-second countdown. Losing pose during countdown restarts setup. Manual bypass is explicit; unavailable speech requires reading and pressing Continue. Camera-off mode uses speech and countdown only. Ten minutes of timed intervals are preserved; preparation adds time. Beta checks cannot guarantee safe form.
