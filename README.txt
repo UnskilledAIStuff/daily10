@@ -12,3 +12,9 @@ Version 4: seven AI-generated photorealistic exercise animations replace schemat
 Version 5: dead bugs now uses a photorealistic animation. Eight human-style animations, twelve schematic animations remain.
 
 Version 7: all 20 exercise, warm-up and cooldown animations use AI-generated photorealistic human demonstrations. GIFs are embedded in index.html for offline playback, with matching standalone assets in gifs/. Exercise form has not been professionally reviewed.
+
+Version 8: restored the eight original full-frame animated GIFs that were mistakenly cropped. The other twelve full-frame GIFs are retained. Exercise and preview images preserve their intrinsic aspect ratio. Cache updated.
+
+Version 10: warm-up now uses the Jumping jacks label and matching full-frame animated GIF. The warm-up remains 60 seconds. Service worker cache updated.
+
+Version 11: optional voice coaching announces how to perform every exercise, warm-up and cooldown; rest announcements name the next movement, halfway prompts specify how to switch sides, and pausing/resetting/muting cancels speech. Written form tips appear under the demonstration. Voice availability depends on the browser and installed voices. The original workout intervals and GIFs are unchanged.
