@@ -5,6 +5,10 @@ Open http://localhost:8000 in Edge or Chrome. Use the browser's Install app opti
 Phone: publish the contents of this folder to an HTTPS static hosting service (for example GitHub Pages). Open the HTTPS URL on the phone. Android Chrome: menu > Install app or Add to Home screen. iPhone Safari: Share > Add to Home Screen. Open once online before going offline. A plain local network HTTP address will not enable service worker offline support on a phone.
 The app stores weekly completions in browser storage on each device. No account or sync. Skipped sessions do not count as complete. Keep the app visible; background timers and speech may be suspended by the operating system. Voice availability and offline speech depend on the device. No external libraries.
 
-Link: https://unskilledaistuff.github.io/daily10/
-
 Version 2: locally stored looping schematic exercise GIFs. Tap an exercise name to preview it. Rest intervals show the upcoming movement. Illustrations are simplified, not professionally reviewed form instruction.
+
+Version 4: seven AI-generated photorealistic exercise animations replace schematic GIFs; thirteen schematic animations remain. AI-generated form has not been professionally reviewed.
+
+Version 5: dead bugs now uses a photorealistic animation. Eight human-style animations, twelve schematic animations remain.
+
+Version 7: all 20 exercise, warm-up and cooldown animations use AI-generated photorealistic human demonstrations. GIFs are embedded in index.html for offline playback, with matching standalone assets in gifs/. Exercise form has not been professionally reviewed.
