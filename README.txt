@@ -18,3 +18,7 @@ Version 8: restored the eight original full-frame animated GIFs that were mistak
 Version 10: warm-up now uses the Jumping jacks label and matching full-frame animated GIF. The warm-up remains 60 seconds. Service worker cache updated.
 
 Version 11: optional voice coaching announces how to perform every exercise, warm-up and cooldown; rest announcements name the next movement, halfway prompts specify how to switch sides, and pausing/resetting/muting cancels speech. Written form tips appear under the demonstration. Voice availability depends on the browser and installed voices. The original workout intervals and GIFs are unchanged.
+
+Version 12: GitHub-friendly layout. Extract this ZIP and upload its contents, not the ZIP itself. All 20 GIFs are stored once in gifs/ and referenced by app.js. The service worker precaches all assets for offline use after a successful initial online load. Use a local HTTP server or GitHub Pages; no single-file HTML preview is included. Voice coaching and workouts are unchanged.
+
+Version 13: Voice coaching settings offer a choice of installed/browser English voices, a speech speed slider (0.75x to 1.50x, default 1.00x) and a preview button (available while the workout is stopped). The selected voice and speed are saved locally. If a voice is unavailable, the default is used. Online voices may need internet. Coaching remains opt-in via the existing checkbox. Changes apply to the next spoken cue; slow coaching may be interrupted by the next timed prompt. All GIFs and workout durations are unchanged.
