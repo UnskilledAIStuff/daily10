@@ -1,7 +1,8 @@
-const CACHE='daily10-v13-voice-settings';
+const CACHE='daily10-v14-ai-form-coach';
 const FILES=[
   "./index.html",
   "./app.js",
+  "./form-coach.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
