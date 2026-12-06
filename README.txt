@@ -37,3 +37,6 @@ Version 16: regular voice coaching is checked by default on page load. Users may
 
 V17 GUIDED START
 Each non-rest interval waits for speech completion, then (if AI camera requested) approximate starting-position checks for 850 ms, then a 3-second countdown. Losing pose during countdown restarts setup. Manual bypass is explicit; unavailable speech requires reading and pressing Continue. Camera-off mode uses speech and countdown only. Ten minutes of timed intervals are preserved; preparation adds time. Beta checks cannot guarantee safe form.
+
+V18 POSITION COACH
+During the starting-position stage, AI spoken reminders describe the intended setup plus specific visible mismatches or missing landmarks. First reminder follows about 750 ms of stable mismatch, with at least eight seconds between setup prompts; the countdown waits for speech to finish. Separate setup reminder timing resets each interval. On-screen guidance appears near the timer and in the camera panel. Footer displays version 18. The rules cannot verify grip, load, actual floor contact, or all aspects of posture.
