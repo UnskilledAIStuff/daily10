@@ -1,4 +1,4 @@
-const CACHE='daily10-v18-position-coach';
+const CACHE='daily10-v19-rep-tracking';
 const FILES=[
   "./index.html",
   "./app.js",
